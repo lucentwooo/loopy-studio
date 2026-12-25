@@ -1,0 +1,42 @@
+{
+  "name": "loopy-studio",
+  "description": "Free, open-source ad studio for DTC brands. Runs on your own machine with your own accounts.",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": "github:lucentwooo/loopy-studio",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "predev": "node server/scripts/check-node.js",
+    "dev": "concurrently -k -n api,web \"node --watch --disable-warning=ExperimentalWarning server/index.js\" \"vite\"",
+    "build": "vite build",
+    "prestart": "node server/scripts/check-node.js && node server/scripts/ensure-build.js",
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "typecheck": "tsc --noEmit -p web",
+    "pretest": "node server/scripts/check-node.js",
+    "test": "node --disable-warning=ExperimentalWarning --import ./server/test/setup.js --test server/test/*.test.js",
+    "setup:cv": "sh server/scripts/setup-cv.sh",
+    "setup:whisper": "node --disable-warning=ExperimentalWarning server/scripts/setup-whisper.js"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "autoprefixer": "^10.4.21",
+    "concurrently": "^9.1.2",
+    "lucide-react": "^0.511.0",
+    "postcss": "^8.5.3",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-markdown": "^10.1.0",
+    "react-router-dom": "^7.6.0",
+    "remark-gfm": "^4.0.1",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

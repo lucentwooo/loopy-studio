@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme. Values are RGB channels so Tailwind's /opacity modifiers work. Light is the default; html.dark is set
+   before first paint by the inline script in index.html (Settings → General → Theme: Light / Dark / System). */
+:root {
+  color-scheme: light;
+  --c-side: 243 243 243; --c-surface: 255 255 255; --c-raised: 255 255 255;
+  --c-ink: 16 16 16; --c-mute: 102 102 102; --c-line: 226 226 226; --c-pill: 233 233 233; --c-chip: 225 225 225;
+  --c-soft: 240 240 240; --c-hover: 231 231 231; --c-btn: 13 13 13; --c-btn-hover: 0 0 0; --c-on-btn: 255 255 255;
+  --c-off: 134 134 134; --c-trial: 222 222 222; --c-guide: 194 194 194;
+  /* Form field and switch boundaries: at least 3:1 against surface/raised (WCAG 1.4.11). */
+  --c-field: 145 145 145;
+  --c-n25: 250 250 250; --c-n50: 246 246 246; --c-n75: 243 243 243; --c-n100: 240 240 240; --c-n150: 236 236 236;
+  --c-n200: 226 226 226; --c-n250: 220 220 220; --c-n300: 210 210 210; --c-n400: 189 189 189; --c-n450: 170 170 170;
+  --c-n500: 138 138 138; --c-n550: 119 119 119; --c-n600: 102 102 102; --c-n700: 85 85 85; --c-n750: 68 68 68;
+  --c-n800: 51 51 51; --c-n900: 34 34 34; --c-n950: 17 17 17;
+  --shadow-composer: 0 7px 28px #00000014, 0 1px 12px #00000008;
+  --shadow-pop: 0 10px 40px #0000001f, 0 2px 8px #0000000d;
+  --scrollbar: #d4d4d4;
+}
+.dark {
+  color-scheme: dark;
+  --c-side: 18 18 18; --c-surface: 26 26 26; --c-raised: 32 32 32;
+  --c-ink: 236 236 236; --c-mute: 160 160 160; --c-line: 50 50 50; --c-pill: 44 44 44; --c-chip: 54 54 54;
+  --c-soft: 35 35 35; --c-hover: 46 46 46; --c-btn: 236 236 236; --c-btn-hover: 255 255 255; --c-on-btn: 17 17 17;
+  --c-off: 84 84 84; --c-trial: 38 38 38; --c-guide: 64 64 64;
+  --c-field: 112 112 112;
+  --c-n25: 30 30 30; --c-n50: 33 33 33; --c-n75: 36 36 36; --c-n100: 39 39 39; --c-n150: 43 43 43;
+  --c-n200: 50 50 50; --c-n250: 58 58 58; --c-n300: 68 68 68; --c-n400: 88 88 88; --c-n450: 110 110 110;
+  --c-n500: 140 140 140; --c-n550: 154 154 154; --c-n600: 166 166 166; --c-n700: 180 180 180; --c-n750: 196 196 196;
+  --c-n800: 212 212 212; --c-n900: 228 228 228; --c-n950: 240 240 240;
+  --shadow-composer: 0 7px 28px #00000066, 0 0 0 1px #ffffff12;
+  --shadow-pop: 0 12px 40px #00000099, 0 0 0 1px #ffffff14;
+  --scrollbar: #444;
+}
+
+html, body, #root { height: 100%; }
+/* Dark: form fields without their own background blend into their container instead of the browser's grey
+   default. :where() keeps this at zero specificity so any bg-* utility still wins. */
+:where(.dark) :where(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select) { background-color: transparent; }
+body { font-feature-settings: 'cv11', 'ss01'; }
+/* One visible keyboard focus style for every control. Mouse clicks do not show it (:focus-visible). Fields use
+   their own border + ring (see FIELD in components/ui.tsx). */
+:where(button, a, summary, [role=button], [role=switch], [role=tab], [role=option], [tabindex]):focus-visible { outline: 2px solid rgb(var(--c-ink) / 0.75); outline-offset: 2px; }
+* { scrollbar-width: thin; scrollbar-color: var(--scrollbar) transparent; }
+.prose-chat { line-height: 1.65; font-size: 15px; }
+.prose-chat h1, .prose-chat h2, .prose-chat h3 { font-weight: 600; margin: 1.1em 0 0.45em; letter-spacing: -0.01em; }
+.prose-chat h1 { font-size: 1.35em; } .prose-chat h2 { font-size: 1.2em; } .prose-chat h3 { font-size: 1.05em; }
+.prose-chat p { margin: 0.55em 0; }
+.prose-chat ul, .prose-chat ol { margin: 0.5em 0; padding-left: 1.4em; }
+.prose-chat ul { list-style: disc; } .prose-chat ol { list-style: decimal; }
+.prose-chat li { margin: 0.2em 0; }
+.prose-chat a { text-decoration: underline; text-underline-offset: 2px; }
+.prose-chat code { background: rgb(var(--c-soft)); border-radius: 5px; padding: 0.1em 0.35em; font-size: 0.9em; }
+.prose-chat pre { background: rgb(var(--c-n50)); border-radius: 12px; padding: 12px 14px; overflow-x: auto; margin: 0.7em 0; }
+.prose-chat pre code { background: none; padding: 0; }
+.prose-chat table { border-collapse: collapse; margin: 0.8em 0; font-size: 0.93em; display: block; overflow-x: auto; }
+.prose-chat th, .prose-chat td { border: 1px solid rgb(var(--c-line)); padding: 6px 10px; text-align: left; vertical-align: top; }
+.prose-chat th { background: rgb(var(--c-n50)); font-weight: 600; }
+.prose-chat blockquote { border-left: 3px solid rgb(var(--c-n300)); padding-left: 12px; color: rgb(var(--c-n700)); margin: 0.6em 0; }
+.prose-chat hr { border-color: rgb(var(--c-line)); margin: 1.2em 0; }
+.dotgrid { background-color: rgb(var(--c-n300)); background-image: radial-gradient(rgb(var(--c-ink) / 0.08) 1px, transparent 1px); background-size: 10px 10px; }
+@keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+@keyframes slidein { from { transform: translateX(-100%); } to { transform: none; } }
+.shimmer-text { background: linear-gradient(90deg, rgb(var(--c-n500)) 0%, rgb(var(--c-n300)) 50%, rgb(var(--c-n500)) 100%); background-size: 800px 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 2s linear infinite; }
+
+/* Dark mode: accent tints. Light pastels become tinted dark surfaces, dark accent text becomes light. */
+.dark .bg-red-50, .dark .hover\:bg-red-50:hover { background-color: rgb(239 68 68 / 0.14); }
+.dark .bg-red-50\/80 { background-color: rgb(239 68 68 / 0.12); }
+.dark .bg-emerald-50 { background-color: rgb(16 185 129 / 0.14); }
+.dark .bg-blue-50 { background-color: rgb(59 130 246 / 0.14); }
+.dark .bg-amber-50 { background-color: rgb(245 158 11 / 0.14); }
+.dark .text-red-600, .dark .hover\:text-red-600:hover, .dark .text-red-700, .dark .text-red-800 { color: rgb(248 113 113); }
+.dark .text-emerald-600, .dark .text-emerald-700, .dark .text-emerald-800, .dark .text-emerald-900, .dark .text-green-600, .dark .text-green-700 { color: rgb(52 211 153); }
+.dark .text-blue-700, .dark .text-blue-800 { color: rgb(96 165 250); }
+.dark .text-amber-800 { color: rgb(252 211 77); }
+.dark .bg-\[\#dff5e6\] { background-color: rgb(35 219 93 / 0.16); }
+.dark .bg-\[\#e3f6e8\] { background-color: rgb(36 218 84 / 0.16); }
+.dark .bg-\[\#e6f0ff\] { background-color: rgb(0 101 255 / 0.16); }
+.dark .bg-\[\#e7f6ec\] { background-color: rgb(44 210 99 / 0.16); }
+.dark .bg-\[\#eef2ff\] { background-color: rgb(0 59 255 / 0.16); }
+.dark .bg-\[\#eef6ee\] { background-color: rgb(62 192 62 / 0.16); }
+.dark .bg-\[\#f6e3e3\] { background-color: rgb(218 36 36 / 0.16); }
+.dark .bg-\[\#fde2e2\] { background-color: rgb(255 0 0 / 0.16); }
+.dark .bg-\[\#fde8e8\] { background-color: rgb(255 0 0 / 0.16); }
+.dark .bg-\[\#fdeeee\] { background-color: rgb(253 1 1 / 0.16); }
+.dark .bg-\[\#fff4d6\] { background-color: rgb(255 186 0 / 0.16); }
+.dark .bg-\[\#fff4dc\] { background-color: rgb(255 174 0 / 0.16); }
+.dark .bg-\[\#fff6dc\] { background-color: rgb(255 189 0 / 0.16); }
+.dark .border-\[\#d4e8d4\] { border-color: rgb(88 166 88 / 0.35); }
+.dark .text-\[\#13693a\] { color: rgb(134 233 178); }
+.dark .text-\[\#16a34a\] { color: rgb(129 238 169); }
+.dark .text-\[\#17663a\] { color: rgb(138 228 178); }
+.dark .text-\[\#17803d\] { color: rgb(133 233 169); }
+.dark .text-\[\#1f4fa8\] { color: rgb(134 168 232); }
+.dark .text-\[\#2f3fa8\] { color: rgb(143 154 223); }
+.dark .text-\[\#7a5600\] { color: rgb(255 212 112); }
+.dark .text-\[\#8a5a00\] { color: rgb(255 205 112); }
+.dark .text-\[\#a11\] { color: rgb(242 125 125); }
+.dark .text-\[\#a11d1d\] { color: rgb(233 133 133); }
+.dark .text-\[\#b45309\] { color: rgb(248 174 118); }

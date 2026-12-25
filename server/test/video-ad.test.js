@@ -172,6 +172,36 @@ test('a retried ad cut points its steps at the first try', async () => {
   assert.ok(getJob(again.id));
 });
 
+test('without Pillow an ad stops before any paid step', async () => {
+  const bin = path.join(TMP, 'no-pillow');
+  fs.mkdirSync(bin);
+  fs.writeFileSync(path.join(bin, 'python3'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  const plan = A.tidyPlan({ title: 'No Pillow', vo: 'One. Two.', beats: [{ frame: 'a', motion: 'b' }, { frame: 'c', motion: 'd' }] }, { seconds: [4, 4], song: false });
+  const before = [calls.image.length, calls.video.length, calls.tts.length];
+  const PATH = process.env.PATH;
+  process.env.PATH = `${bin}:${PATH}`;
+  try {
+    const job = await A.submitAd({ plan, prompt: 'An ad on a bare machine', brandId: 'b_test', n: 1 });
+    const r = await waitForJob(job.id, 20000);
+    assert.equal(r.status, 'failed');
+    assert.match(r.error, /python3 with Pillow/);
+    assert.equal(listJobs("json_extract(input,'$.meta.part_of')=?", job.id).length, 0);
+    assert.deepEqual([calls.image.length, calls.video.length, calls.tts.length], before);
+  } finally { process.env.PATH = PATH; }
+});
+
+test('a Director video is still finished when captions cannot be made', async () => {
+  const D = await import('../lib/video-director.js');
+  const clip = listJobs("model='grok-imagine-1.5'")[0].output.asset_ids[0];
+  insert('director_projects', { id: 'd_test', brand_id: 'b_test', title: 'No captions here', input: { aspect_ratio: '9:16' }, plan: {}, status: 'rendering', created_at: now() });
+  // The test data folder has no Whisper model, so captions fail on every machine.
+  const final = await D.assembleProject('d_test', { clipIds: [clip], captions: true });
+  assert.ok(final.id);
+  const p = D.getProject('d_test');
+  assert.equal(p.status, 'done');
+  assert.equal(p.final_asset_id, final.id);
+});
+
 test('lyric captions only when recognition matches the lyrics', () => {
   const lyr = 'Three o clock and my energy is flat, shake it up mate';
   assert.ok(A.lyricMatch('three o clock and my energy is flat'.split(' ').map((text) => ({ text })), lyr) >= 0.9);

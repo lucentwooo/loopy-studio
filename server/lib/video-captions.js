@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { run, ffmpeg, probeVideo } from './video-ffmpeg.js';
+import { titleFont, PILLOW_FIX } from './video-text.js';
 import { captionGroups } from './video-whisper.js';
 
 export const CAPTION_STYLES = [
@@ -11,13 +12,6 @@ export const CAPTION_STYLES = [
   { id: 'yellow', label: 'Highlight', desc: 'Yellow, black outline' },
   { id: 'boxed', label: 'Boxed', desc: 'White on a black box' },
   { id: 'minimal', label: 'Minimal', desc: 'Small white with shadow' },
-];
-
-const FONTS = [
-  '/System/Library/Fonts/Supplemental/Arial Black.ttf',
-  '/System/Library/Fonts/Supplemental/Arial Bold.ttf',
-  '/Library/Fonts/Arial Bold.ttf',
-  '/System/Library/Fonts/Helvetica.ttc',
 ];
 
 const PY = String.raw`
@@ -103,7 +97,7 @@ export async function burnCaptions(input, words, out, { style = 'bold', position
     const W = info.width, H = info.height;
     const portrait = H > W;
     const size = Math.round((portrait ? W * 0.078 : H * 0.075) * (style === 'minimal' ? 0.78 : 1));
-    const font = FONTS.find((f) => fs.existsSync(f)) || FONTS[0];
+    const font = titleFont();
     const spec = {
       width: W, height: H, style, font, size, y: typeof position === 'number' ? position : (portrait ? 0.7 : 0.82), blank: path.join(dir, 'blank.png'),
       groups: groups.map((g, i) => ({ text: g.text, ...(typeof position === 'function' ? { y: position(g, groups) } : {}), file: path.join(dir, `g${i}.png`) })),
@@ -112,7 +106,7 @@ export async function burnCaptions(input, words, out, { style = 'bold', position
     const pyFile = path.join(dir, 'render.py');
     fs.writeFileSync(pyFile, PY);
     try { await run('python3', [pyFile, path.join(dir, 'spec.json')], { timeoutMs: 5 * 60 * 1000 }); }
-    catch (e) { throw new Error(`Caption rendering needs python3 with Pillow (python3 -m pip install --user pillow): ${e.message}`); }
+    catch (e) { throw new Error(`Caption rendering needs python3 with Pillow (${PILLOW_FIX}): ${e.message}`); }
 
     // Timed image list: blank between groups, each group for its window.
     const lines = ['ffconcat version 1.0'];

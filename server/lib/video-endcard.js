@@ -3,13 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { run, ffmpeg, probeVideo } from './video-ffmpeg.js';
-
-const FONTS = [
-  '/System/Library/Fonts/Supplemental/Arial Black.ttf',
-  '/System/Library/Fonts/Supplemental/Arial Bold.ttf',
-  '/Library/Fonts/Arial Bold.ttf',
-  '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
-];
+import { titleFont, PILLOW_FIX } from './video-text.js';
 
 const PY = String.raw`
 import json, sys
@@ -147,11 +141,11 @@ export async function endCard(input, packFile, out, { seconds = 2.5, line = '', 
   fs.mkdirSync(dir, { recursive: true });
   try {
     const png = path.join(dir, 'card.png');
-    const spec = { width: v.width, height: v.height, pack: packFile, line, name, colors, scene, below, out: png, font: FONTS.find((f) => fs.existsSync(f)) || FONTS[0] };
+    const spec = { width: v.width, height: v.height, pack: packFile, line, name, colors, scene, below, out: png, font: titleFont() };
     fs.writeFileSync(path.join(dir, 'spec.json'), JSON.stringify(spec));
     fs.writeFileSync(path.join(dir, 'card.py'), PY);
     try { await run('python3', [path.join(dir, 'card.py'), path.join(dir, 'spec.json')], { timeoutMs: 2 * 60 * 1000 }); }
-    catch (e) { throw new Error(`End card needs python3 with Pillow: ${e.message}`); }
+    catch (e) { throw new Error(`End card needs python3 with Pillow (${PILLOW_FIX}): ${e.message}`); }
     const len = (v.duration - start + x).toFixed(3);
     const push = `scale=w='trunc(${v.width}*(1+0.05*min(t/${len},1))/2)*2':h=-2:eval=frame,crop=${v.width}:${v.height}`;
     const filter = scene ? [

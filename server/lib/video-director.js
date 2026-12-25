@@ -350,21 +350,23 @@ export async function assembleProject(pid, { clipIds, voiceAssetId = null, capti
       if (packId && getAsset(packId) && (p.plan?.endcard ?? inp.endcard ?? true)) { const out = t.file('endcard.mp4'); await realPackEnding(cur, assetFile(packId), out); cur = out; }
       let transcript = null;
       const wantCaps = captions ?? p.plan?.captions ?? true;
-      if (wantCaps) {
+      let noCaps = '';
+      // The clips are already paid for: when captions cannot be made here, the video is finished without them.
+      if (wantCaps) try {
         const tr = await transcribeFile(cur);
         // Captions spell the script's words (brand names, slang) with the recognised timings.
         const script = clips.map((c) => scriptFromPrompt(c.prompt)).filter(Boolean).join(' ');
         if (script) { tr.words = alignToScript(tr.words, script); tr.text = tr.words.map((w) => w.text).join(' '); }
         transcript = tr.text;
         if (tr.words.length) { const out = t.file('caps.mp4'); await burnCaptions(cur, tr.words, out, { style: inp.caption_style || 'bold', position: packId ? 0.84 : undefined }); cur = out; }
-      }
+      } catch (e) { noCaps = String(e.message || e).slice(0, 300); console.warn('[director] captions skipped:', noCaps); }
       const final = await saveAssetFromFile(cur, {
         brand_id: p.brand_id, product_id: inp.product_id || null, role: 'generated', title: variant ? `${p.title} · Hook ${variant}` : p.title, prompt: inp.prompt || p.plan?.summary || null,
         meta: { source: 'director', director_project: pid, model: inp.model, aspect_ratio: inp.aspect_ratio || 'Adaptive', resolution: inp.resolution, clips: clips.map((c) => c.id), voice_asset_id: voiceAssetId, transcript: transcript ? { text: transcript } : undefined, styles: inp.styles || (inp.style ? [inp.style] : undefined), format: inp.format, ...(variant ? { hook_variant: variant } : {}) },
       });
       if (variant) return final;
       saveProject(pid, { status: 'done', final_asset_id: final.id });
-      bus.emit('notify', { message: `Video ready: ${p.title}`, level: 'info', type: 'director', id: pid });
+      bus.emit('notify', { message: noCaps ? `Video ready without captions: ${p.title}. ${noCaps}` : `Video ready: ${p.title}`, level: noCaps ? 'warn' : 'info', type: 'director', id: pid });
       return final;
     });
   } catch (e) {

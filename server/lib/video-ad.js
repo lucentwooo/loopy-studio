@@ -19,6 +19,7 @@ import { getProduct, getBrand, productBlock } from '../agent/context.js';
 import { SCRIPT_CRAFT } from './copywriting.js';
 import { normalizeClip, concatClips, mixVoiceover, probeVideo, ffmpeg, tmpDir, realPackInShot, touchUp } from './video-ffmpeg.js';
 import { endCard } from './video-endcard.js';
+import { needVideoText } from './video-text.js';
 import { transcribeFile, alignToScript } from './video-whisper.js';
 import { burnCaptions } from './video-captions.js';
 import { stripDashes } from './video-plan.js';
@@ -581,6 +582,8 @@ async function editShot(file, n, edit, { W, H, stills = {}, file: tmp }) {
 
 /** Runs the whole ad. Provider start() for the parent job. */
 async function runAd(job) {
+  // The end card and captions are drawn last, so a machine that cannot draw them must stop here, before anything is paid for.
+  await needVideoText();
   const i = job.input;
   const plan = i.plan;
   const product = i.product_id ? getProduct(i.product_id) : null;

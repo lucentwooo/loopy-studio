@@ -17,7 +17,7 @@ Loopy Studio is built and tested on macOS. Linux mostly works (see the notes bel
 - **Node.js 22.13 or newer.**
 - **ffmpeg and ffprobe** for video and audio. On macOS: `brew install ffmpeg`.
 - **whisper-cli and a Whisper model** for transcripts and captions. On macOS: `brew install whisper-cpp`, then `npm run setup:whisper` to download the model into `data/models/`. Set `LB_WHISPER_MODEL` to use a model you already have.
-- **python3 with Pillow** for captions burned into videos: `python3 -m pip install --user pillow`.
+- **python3 with Pillow** for video ads and captions burned into videos. On macOS: `PIP_BREAK_SYSTEM_PACKAGES=1 python3 -m pip install --user pillow`. On Debian or Ubuntu: `sudo apt install python3-pil fonts-dejavu-core`.
 - **Google Chrome** (or Chromium) for page screenshots and page reviews. On Linux, or if Chrome is somewhere unusual, set `LB_CHROME` to its full path.
 - **zip** for downloads that bundle many files.
 - Optional: **yt-dlp** to use TikTok or YouTube links as reference videos in the Director.

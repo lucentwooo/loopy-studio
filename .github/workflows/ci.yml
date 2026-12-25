@@ -21,9 +21,13 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - name: Install ffmpeg
+      - name: Install ffmpeg and Pillow
         run: |
-          if [ "$RUNNER_OS" = "Linux" ]; then sudo apt-get update && sudo apt-get install -y ffmpeg; else brew install ffmpeg; fi
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            sudo apt-get update && sudo apt-get install -y ffmpeg python3-pil fonts-dejavu-core
+          else
+            brew install ffmpeg && PIP_BREAK_SYSTEM_PACKAGES=1 python3 -m pip install --user pillow
+          fi
       - run: npm ci
       - run: npm test
       - run: npm run typecheck
